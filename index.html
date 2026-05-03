@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Theo dõi upload phim bộ</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f4f6f8;
+      color: #111827;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 30px;
+    }
+
+    .header p {
+      margin: 6px 0 0;
+      color: #6b7280;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+      margin-bottom: 18px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 12px;
+    }
+
+    .col-2 { grid-column: span 2; }
+    .col-3 { grid-column: span 3; }
+    .col-4 { grid-column: span 4; }
+    .col-6 { grid-column: span 6; }
+    .col-8 { grid-column: span 8; }
+    .col-12 { grid-column: span 12; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: #6b7280;
+      margin-bottom: 6px;
+    }
+
+    input, select, textarea, button {
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      padding: 11px 12px;
+      outline: none;
+      background: #fff;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: #111827;
+    }
+
+    textarea {
+      min-height: 74px;
+      resize: vertical;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 14px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      opacity: 0.92;
+    }
+
+    .btn-primary {
+      background: #111827;
+      color: white;
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .btn-green {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .summary .item {
+      background: white;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.07);
+    }
+
+    .summary .num {
+      font-size: 28px;
+      font-weight: 800;
+      margin-top: 6px;
+    }
+
+    .tmdb-results {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .tmdb-card {
+      display: flex;
+      gap: 12px;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 10px;
+      background: #fafafa;
+    }
+
+    .tmdb-card img {
+      width: 70px;
+      height: 105px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: #e5e7eb;
+    }
+
+    .tmdb-card h4 {
+      margin: 0 0 6px;
+      font-size: 15px;
+    }
+
+    .tmdb-card p {
+      margin: 0 0 8px;
+      color: #6b7280;
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .movies {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .movie-card {
+      background: white;
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+    }
+
+    .movie-top {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .poster {
+      width: 105px;
+      min-width: 105px;
+      height: 155px;
+      object-fit: cover;
+      border-radius: 14px;
+      background: #e5e7eb;
+    }
+
+    .movie-info h2 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .movie-info p {
+      margin: 6px 0;
+      color: #6b7280;
+      line-height: 1.4;
+      font-size: 14px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 9px;
+      background: #f3f4f6;
+      border-radius: 999px;
+      font-size: 12px;
+      color: #374151;
+    }
+
+    .badge.due {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .badge.today {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge.ok {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .progress-wrap {
+      margin-top: 14px;
+    }
+
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 7px;
+    }
+
+    .progress {
+      height: 10px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: #111827;
+      border-radius: 999px;
+      transition: width 0.25s;
+    }
+
+    .episodes {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 7px;
+    }
+
+    .episode {
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      padding: 8px 0;
+      text-align: center;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      user-select: none;
+      background: white;
+    }
+
+    .episode.done {
+      background: #111827;
+      color: white;
+      border-color: #111827;
+    }
+
+    .movie-actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .small {
+      font-size: 12px;
+      color: #6b7280;
+      line-height: 1.4;
+    }
+
+    .notice {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 14px;
+      margin-top: 12px;
+    }
+
+    .upcoming-table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 14px;
+    }
+
+    .upcoming-table th,
+    .upcoming-table td {
+      padding: 12px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    .upcoming-table th {
+      background: #f9fafb;
+      color: #374151;
+    }
+
+    .upcoming-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .upcoming-poster {
+      width: 42px;
+      height: 62px;
+      object-fit: cover;
+      border-radius: 8px;
+      vertical-align: middle;
+      margin-right: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .summary, .movies {
+        grid-template-columns: 1fr;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .col-2, .col-3, .col-4, .col-6, .col-8, .col-12 {
+        grid-column: span 1;
+      }
+
+      .movie-actions {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .episodes {
+        grid-template-columns: repeat(6, 1fr);
+      }
+    }
+
+    @media (max-width: 560px) {
+      .header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .movie-top {
+        flex-direction: column;
+      }
+
+      .poster {
+        width: 100%;
+        height: 280px;
+      }
+    }
+  </style>
+<script type="text/javascript" nonce="6a61ac32c0f34cbaa71fd74c8c4" src="//local.adguard.org?ts=1777798507621&amp;type=content-script&amp;dmn=chatgpt.com&amp;url=https%3A%2F%2Fchatgpt.com%2Fbackend-api%2Festuary%2Fcontent%3Fid%3Dfile_00000000c540720b9f9b50da0e9a684a%26ts%3D493833%26p%3Dfs%26cid%3D1%26sig%3D0032b7a51b53def5f7bc721ecf579446b5c1ecf5b12f5d08b6311dc8fdc54525%26v%3D0&amp;app=chrome.exe&amp;css=2&amp;js=1&amp;rel=1&amp;rji=1&amp;sbe=1"></script><script type="text/javascript" nonce="6a61ac32c0f34cbaa71fd74c8c4" src="//local.adguard.org?ts=1777798507621&amp;name=AdGuard%20Extra&amp;name=AdGuard%20Popup%20Blocker&amp;type=user-script"></script></head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>🎬 Theo dõi upload phim bộ</h1>
+        <p>Tìm phim từ TMDB, tick tập đã upload, theo dõi lịch ra tập mới và nhắc upload.</p>
+      </div>
+      <button class="btn-primary" onclick="requestNotification()">🔔 Bật thông báo</button>
+    </div>
+
+    <div class="summary">
+      <div class="item">
+        <div class="small">Số phim đang theo dõi</div>
+        <div class="num" id="sumMovies">0</div>
+      </div>
+      <div class="item">
+        <div class="small">Tiến độ trung bình</div>
+        <div class="num" id="sumProgress">0%</div>
+      </div>
+      <div class="item">
+        <div class="small">Đến hạn/quá hạn</div>
+        <div class="num" id="sumDue">0</div>
+      </div>
+      <div class="item">
+        <div class="small">Tổng tập đã upload</div>
+        <div class="num" id="sumEpisodes">0</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="grid">
+        <div class="col-4">
+          <label>TMDB API Key</label>
+          <input id="apiKey" type="password" placeholder="Dán API key TMDB vào đây" />
+        </div>
+        <div class="col-2">
+          <label>Ngôn ngữ</label>
+          <select id="language">
+            <option value="vi-VN">vi-VN</option>
+            <option value="en-US">en-US</option>
+          </select>
+        </div>
+        <div class="col-2">
+          <label>&nbsp;</label>
+          <button class="btn-secondary" onclick="saveApiKey()">Lưu API Key</button>
+        </div>
+        <div class="col-4">
+          <label>&nbsp;</label>
+          <div class="small">API key chỉ lưu trong trình duyệt của bạn bằng localStorage.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0;">💾 Sao lưu dữ liệu</h2>
+      <div class="grid">
+        <div class="col-3">
+          <label>Xuất dữ liệu</label>
+          <button class="btn-primary" onclick="exportData()">Export JSON</button>
+        </div>
+        <div class="col-4">
+          <label>Nhập dữ liệu từ file backup</label>
+          <input id="importFile" type="file" accept=".json,application/json" onchange="importData(event)" />
+        </div>
+        <div class="col-3">
+          <label>Chế độ nhập</label>
+          <select id="importMode">
+            <option value="merge">Gộp với dữ liệu hiện tại</option>
+            <option value="replace">Thay thế toàn bộ dữ liệu</option>
+          </select>
+        </div>
+        <div class="col-2">
+          <label>&nbsp;</label>
+          <button class="btn-danger" onclick="clearAllData()">Xóa tất cả</button>
+        </div>
+      </div>
+      <div class="small" style="margin-top:10px;">
+        File backup sẽ lưu danh sách phim, tập đã upload, lịch tập mới, ghi chú và thông tin TMDB. API key TMDB không được xuất ra file.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="grid">
+        <div class="col-6">
+          <label>Nhập tên phim bộ</label>
+          <input id="searchName" placeholder="Ví dụ: Rick and Morty, One Piece, The Last of Us..." onkeydown="if(event.key==='Enter') searchTMDB()" />
+        </div>
+        <div class="col-2">
+          <label>&nbsp;</label>
+          <button class="btn-primary" onclick="searchTMDB()">Tìm TMDB</button>
+        </div>
+        <div class="col-2">
+          <label>&nbsp;</label>
+          <button class="btn-secondary" onclick="clearSearch()">Xóa tìm kiếm</button>
+        </div>
+        <div class="col-2">
+          <label>&nbsp;</label>
+          <button class="btn-green" onclick="refreshAllFromTMDB()">Cập nhật lịch</button>
+        </div>
+      </div>
+      <div id="searchStatus" class="notice hidden"></div>
+      <div id="tmdbResults" class="tmdb-results"></div>
+    </div>
+
+    <div class="card">
+      <div class="grid">
+        <div class="col-4">
+          <label>Tìm trong danh sách đang theo dõi</label>
+          <input id="localSearch" placeholder="Tìm phim..." oninput="render()" />
+        </div>
+        <div class="col-2">
+          <label>Sắp xếp</label>
+          <select id="sortMode" onchange="render()">
+            <option value="due">Ưu tiên đến hạn</option>
+            <option value="name">Tên A-Z</option>
+            <option value="progress">Tiến độ thấp trước</option>
+            <option value="newest">Mới thêm</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0;">📅 Lịch tập mới sắp ra</h2>
+      <div id="upcomingEpisodes"></div>
+    </div>
+
+    <div id="movieList" class="movies"></div>
+  </div>
+
+  <script>
+    const TMDB_BASE = "https://api.themoviedb.org/3";
+    const IMG_BASE = "https://image.tmdb.org/t/p/w500";
+
+    let movies = JSON.parse(localStorage.getItem("movieUploadTracker_v2") || "[]");
+    let apiKey = localStorage.getItem("tmdbApiKey") || "";
+    let notifiedToday = JSON.parse(localStorage.getItem("notifiedToday") || "{}");
+
+    document.getElementById("apiKey").value = apiKey;
+
+    function saveMovies() {
+      localStorage.setItem("movieUploadTracker_v2", JSON.stringify(movies));
+    }
+
+    function exportData() {
+      const backup = {
+        app: "movie-upload-tracker",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        movies: movies
+      };
+
+      const blob = new Blob([JSON.stringify(backup, null, 2)], {
+        type: "application/json"
+      });
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const date = new Date().toISOString().slice(0, 10);
+
+      a.href = url;
+      a.download = `movie-tracker-backup-${date}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          const importedMovies = Array.isArray(data) ? data : data.movies;
+
+          if (!Array.isArray(importedMovies)) {
+            alert("File JSON không đúng định dạng backup.");
+            return;
+          }
+
+          const mode = document.getElementById("importMode").value;
+
+          if (mode === "replace") {
+            if (!confirm("Thao tác này sẽ thay thế toàn bộ dữ liệu hiện tại. Bạn chắc chắn chứ?")) return;
+            movies = importedMovies;
+          } else {
+            const existingKeys = new Set(
+              movies.map(m => m.tmdbId ? `tmdb_${m.tmdbId}` : `name_${m.name || ""}_${m.addedAt || ""}`)
+            );
+
+            const newMovies = importedMovies.filter(m => {
+              const key = m.tmdbId ? `tmdb_${m.tmdbId}` : `name_${m.name || ""}_${m.addedAt || ""}`;
+              return !existingKeys.has(key);
+            });
+
+            movies = [...movies, ...newMovies];
+          }
+
+          saveMovies();
+          render();
+          alert("Đã import dữ liệu thành công.");
+        } catch (err) {
+          alert("Không đọc được file JSON: " + err.message);
+        } finally {
+          event.target.value = "";
+        }
+      };
+
+      reader.readAsText(file);
+    }
+
+    function clearAllData() {
+      if (!confirm("Bạn có chắc muốn xóa toàn bộ danh sách phim? Nên Export JSON trước khi xóa.")) return;
+      movies = [];
+      saveMovies();
+      render();
+    }
+
+    function saveApiKey() {
+      apiKey = document.getElementById("apiKey").value.trim();
+      localStorage.setItem("tmdbApiKey", apiKey);
+      alert("Đã lưu TMDB API Key.");
+    }
+
+    function getApiKey() {
+      apiKey = document.getElementById("apiKey").value.trim();
+      if (!apiKey) {
+        alert("Bạn cần nhập TMDB API Key trước.");
+        return null;
+      }
+      localStorage.setItem("tmdbApiKey", apiKey);
+      return apiKey;
+    }
+
+    function getLanguage() {
+      return document.getElementById("language").value || "vi-VN";
+    }
+
+    function showStatus(text) {
+      const box = document.getElementById("searchStatus");
+      box.textContent = text;
+      box.classList.remove("hidden");
+    }
+
+    function hideStatus() {
+      const box = document.getElementById("searchStatus");
+      box.textContent = "";
+      box.classList.add("hidden");
+    }
+
+    function escapeHTML(str = "") {
+      return String(str).replace(/[&<>'"]/g, tag => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        "'": "&#39;",
+        '"': "&quot;"
+      }[tag]));
+    }
+
+    function todayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function daysBetween(dateString) {
+      if (!dateString) return null;
+      const today = new Date(todayISO() + "T00:00:00");
+      const target = new Date(dateString + "T00:00:00");
+      return Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+    }
+
+    function addDays(dateString, days) {
+      const base = dateString || todayISO();
+      const d = new Date(base + "T00:00:00");
+      d.setDate(d.getDate() + Number(days || 7));
+      return d.toISOString().slice(0, 10);
+    }
+
+    function posterURL(path) {
+      return path ? IMG_BASE + path : "";
+    }
+
+    async function tmdbFetch(path) {
+      const key = getApiKey();
+      if (!key) throw new Error("Missing API key");
+      const joiner = path.includes("?") ? "&" : "?";
+      const url = `${TMDB_BASE}${path}${joiner}api_key=${encodeURIComponent(key)}&language=${encodeURIComponent(getLanguage())}`;
+      const res = await fetch(url);
+      if (!res.ok) {
+        const msg = await res.text();
+        throw new Error(`TMDB lỗi ${res.status}: ${msg}`);
+      }
+      return await res.json();
+    }
+
+    async function searchTMDB() {
+      const query = document.getElementById("searchName").value.trim();
+      if (!query) return alert("Nhập tên phim trước.");
+
+      try {
+        showStatus("Đang tìm trên TMDB...");
+        const data = await tmdbFetch(`/search/tv?query=${encodeURIComponent(query)}&include_adult=false&page=1`);
+        const results = (data.results || []).slice(0, 8);
+
+        if (!results.length) {
+          document.getElementById("tmdbResults").innerHTML = "";
+          showStatus("Không tìm thấy phim bộ phù hợp trên TMDB.");
+          return;
+        }
+
+        hideStatus();
+        document.getElementById("tmdbResults").innerHTML = results.map(show => `
+          <div class="tmdb-card">
+            ${show.poster_path ? `<img src="${posterURL(show.poster_path)}" alt="poster">` : `<img alt="no poster">`}
+            <div>
+              <h4>${escapeHTML(show.name || "Không rõ tên")}</h4>
+              <p>${escapeHTML(show.original_name || "")}<br>${escapeHTML(show.first_air_date || "Chưa rõ ngày")}</p>
+              <button class="btn-primary" onclick="addFromTMDB(${show.id})">Chọn phim này</button>
+            </div>
+          </div>
+        `).join("");
+      } catch (err) {
+        console.error(err);
+        showStatus(err.message || "Không thể tìm TMDB. Kiểm tra API key hoặc mạng.");
+      }
+    }
+
+    async function addFromTMDB(tmdbId) {
+      try {
+        showStatus("Đang lấy chi tiết phim...");
+        const detail = await tmdbFetch(`/tv/${tmdbId}?append_to_response=external_ids`);
+
+        const nextEp = detail.next_episode_to_air || null;
+        const lastEp = detail.last_episode_to_air || null;
+        const trackingSeason = nextEp ? nextEp.season_number : (lastEp ? lastEp.season_number : 1);
+
+        let seasonDetail = null;
+        try {
+          seasonDetail = await tmdbFetch(`/tv/${tmdbId}/season/${trackingSeason}`);
+        } catch (err) {
+          console.warn("Không lấy được season detail", err);
+        }
+
+        const totalEpisodes = seasonDetail?.episodes?.length || nextEp?.episode_number || lastEp?.episode_number || detail.number_of_episodes || 1;
+
+        const movie = {
+          id: Date.now(),
+          tmdbId: detail.id,
+          name: detail.name || detail.original_name || "Không rõ tên",
+          originalName: detail.original_name || "",
+          overview: detail.overview || "",
+          poster: posterURL(detail.poster_path),
+          backdrop: posterURL(detail.backdrop_path),
+          firstAirDate: detail.first_air_date || "",
+          status: detail.status || "",
+          totalSeasons: detail.number_of_seasons || 0,
+          seriesTotalEpisodes: detail.number_of_episodes || totalEpisodes,
+          trackingSeason: trackingSeason,
+          totalEpisodes: totalEpisodes,
+          uploaded: [],
+          nextSeason: trackingSeason,
+          nextEpisode: nextEp ? nextEp.episode_number : 1,
+          nextReleaseDate: nextEp ? nextEp.air_date : "",
+          lastAirDate: lastEp ? lastEp.air_date : "",
+          releaseInterval: 7,
+          note: "",
+          addedAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        };
+
+        const existed = movies.some(m => m.tmdbId === movie.tmdbId);
+        if (existed && !confirm("Phim này đã có trong danh sách. Bạn vẫn muốn thêm tiếp?")) {
+          hideStatus();
+          return;
+        }
+
+        movies.unshift(movie);
+        saveMovies();
+        clearSearch();
+        render();
+      } catch (err) {
+        console.error(err);
+        showStatus(err.message || "Không thể lấy chi tiết phim.");
+      }
+    }
+
+    function clearSearch() {
+      document.getElementById("tmdbResults").innerHTML = "";
+      hideStatus();
+    }
+
+    async function refreshMovieFromTMDB(id) {
+      const movie = movies.find(m => m.id === id);
+      if (!movie || !movie.tmdbId) return;
+
+      try {
+        const detail = await tmdbFetch(`/tv/${movie.tmdbId}`);
+        const nextEp = detail.next_episode_to_air || null;
+        const lastEp = detail.last_episode_to_air || null;
+        const trackingSeason = nextEp ? nextEp.season_number : (movie.trackingSeason || movie.nextSeason || (lastEp ? lastEp.season_number : 1));
+
+        let seasonDetail = null;
+        try {
+          seasonDetail = await tmdbFetch(`/tv/${movie.tmdbId}/season/${trackingSeason}`);
+        } catch (err) {
+          console.warn("Không lấy được season detail", err);
+        }
+
+        movie.name = detail.name || movie.name;
+        movie.originalName = detail.original_name || movie.originalName;
+        movie.overview = detail.overview || movie.overview;
+        movie.poster = posterURL(detail.poster_path) || movie.poster;
+        movie.status = detail.status || movie.status;
+        movie.totalSeasons = detail.number_of_seasons || movie.totalSeasons;
+        movie.seriesTotalEpisodes = detail.number_of_episodes || movie.seriesTotalEpisodes || movie.totalEpisodes;
+        movie.trackingSeason = trackingSeason;
+        movie.totalEpisodes = seasonDetail?.episodes?.length || movie.totalEpisodes;
+        movie.uploaded = movie.uploaded.filter(ep => ep <= movie.totalEpisodes);
+        movie.nextSeason = nextEp ? nextEp.season_number : movie.nextSeason;
+        movie.nextEpisode = nextEp ? nextEp.episode_number : movie.nextEpisode;
+        movie.nextReleaseDate = nextEp ? nextEp.air_date : movie.nextReleaseDate;
+        movie.lastAirDate = lastEp ? lastEp.air_date : movie.lastAirDate;
+        movie.updatedAt = new Date().toISOString();
+
+        saveMovies();
+        render();
+      } catch (err) {
+        alert("Không cập nhật được từ TMDB: " + err.message);
+      }
+    }
+
+    async function refreshAllFromTMDB() {
+      const key = getApiKey();
+      if (!key) return;
+      const list = movies.filter(m => m.tmdbId);
+      if (!list.length) return alert("Chưa có phim nào lấy từ TMDB.");
+
+      showStatus("Đang cập nhật lịch phát sóng từ TMDB...");
+      for (const m of list) {
+        try {
+          const detail = await tmdbFetch(`/tv/${m.tmdbId}`);
+          const nextEp = detail.next_episode_to_air || null;
+          const lastEp = detail.last_episode_to_air || null;
+          const trackingSeason = nextEp ? nextEp.season_number : (m.trackingSeason || m.nextSeason || (lastEp ? lastEp.season_number : 1));
+          let seasonDetail = null;
+          try {
+            seasonDetail = await tmdbFetch(`/tv/${m.tmdbId}/season/${trackingSeason}`);
+          } catch (err) {
+            console.warn("Không lấy được season detail", err);
+          }
+          m.name = detail.name || m.name;
+          m.status = detail.status || m.status;
+          m.seriesTotalEpisodes = detail.number_of_episodes || m.seriesTotalEpisodes || m.totalEpisodes;
+          m.trackingSeason = trackingSeason;
+          m.totalEpisodes = seasonDetail?.episodes?.length || m.totalEpisodes;
+          m.uploaded = m.uploaded.filter(ep => ep <= m.totalEpisodes);
+          m.nextSeason = nextEp ? nextEp.season_number : m.nextSeason;
+          m.nextEpisode = nextEp ? nextEp.episode_number : m.nextEpisode;
+          m.nextReleaseDate = nextEp ? nextEp.air_date : m.nextReleaseDate;
+          m.lastAirDate = lastEp ? lastEp.air_date : m.lastAirDate;
+          m.updatedAt = new Date().toISOString();
+        } catch (err) {
+          console.warn("Lỗi cập nhật", m.name, err);
+        }
+      }
+      saveMovies();
+      hideStatus();
+      render();
+      alert("Đã cập nhật xong lịch phim từ TMDB.");
+    }
+
+    function toggleEpisode(id, ep) {
+      const movie = movies.find(m => m.id === id);
+      if (!movie) return;
+
+      if (movie.uploaded.includes(ep)) {
+        movie.uploaded = movie.uploaded.filter(e => e !== ep);
+      } else {
+        movie.uploaded.push(ep);
+        movie.uploaded.sort((a, b) => a - b);
+      }
+
+      saveMovies();
+      render();
+    }
+
+    function markCurrentUploaded(id) {
+      const movie = movies.find(m => m.id === id);
+      if (!movie) return;
+
+      const ep = Number(movie.nextEpisode || 1);
+      if (!movie.uploaded.includes(ep)) movie.uploaded.push(ep);
+      movie.uploaded.sort((a, b) => a - b);
+
+      const nextMissing = Array.from({ length: movie.totalEpisodes }, (_, i) => i + 1).find(ep => !movie.uploaded.includes(ep));
+      movie.nextEpisode = nextMissing || movie.nextEpisode + 1;
+
+      if (!movie.nextReleaseDate) {
+        movie.nextReleaseDate = addDays(todayISO(), movie.releaseInterval || 7);
+      } else {
+        movie.nextReleaseDate = addDays(movie.nextReleaseDate, movie.releaseInterval || 7);
+      }
+
+      saveMovies();
+      render();
+    }
+
+    function updateField(id, field, value) {
+      const movie = movies.find(m => m.id === id);
+      if (!movie) return;
+
+      if (["totalEpisodes", "nextSeason", "nextEpisode", "releaseInterval", "trackingSeason"].includes(field)) {
+        movie[field] = Number(value || 0);
+      } else {
+        movie[field] = value;
+      }
+
+      if (field === "nextSeason") {
+        movie.trackingSeason = Number(value || 1);
+      }
+
+      if (field === "totalEpisodes") {
+        movie.totalEpisodes = Math.max(1, movie.totalEpisodes);
+        movie.uploaded = movie.uploaded.filter(ep => ep <= movie.totalEpisodes);
+      }
+
+      saveMovies();
+      render(false);
+    }
+
+    function deleteMovie(id) {
+      const movie = movies.find(m => m.id === id);
+      if (!movie) return;
+      if (!confirm(`Xóa phim "${movie.name}" khỏi danh sách?`)) return;
+      movies = movies.filter(m => m.id !== id);
+      saveMovies();
+      render();
+    }
+
+    function getDueStatus(movie) {
+      const d = daysBetween(movie.nextReleaseDate);
+      if (d === null || movie.nextReleaseDate === "") return { text: "Chưa có lịch tập mới", cls: "" };
+      if (d < 0) return { text: `Quá hạn ${Math.abs(d)} ngày`, cls: "due" };
+      if (d === 0) return { text: "Hôm nay có tập mới", cls: "today" };
+      return { text: `Còn ${d} ngày`, cls: "ok" };
+    }
+
+    function renderUpcomingEpisodes() {
+      const box = document.getElementById("upcomingEpisodes");
+      if (!box) return;
+
+      const upcoming = movies
+        .filter(m => m.nextReleaseDate)
+        .map(m => {
+          const d = daysBetween(m.nextReleaseDate);
+          return {
+            id: m.id,
+            name: m.name,
+            poster: m.poster,
+            nextSeason: m.nextSeason || "?",
+            nextEpisode: m.nextEpisode || "?",
+            nextReleaseDate: m.nextReleaseDate,
+            days: d,
+            status: getDueStatus(m).text,
+            statusClass: getDueStatus(m).cls
+          };
+        })
+        .sort((a, b) => (a.days ?? 9999) - (b.days ?? 9999));
+
+      if (!upcoming.length) {
+        box.innerHTML = `<p class="small">Chưa có lịch tập mới. Hãy thêm phim từ TMDB hoặc nhập ngày ra tập thủ công.</p>`;
+        return;
+      }
+
+      box.innerHTML = `
+        <table class="upcoming-table">
+          <thead>
+            <tr>
+              <th>Phim</th>
+              <th>Mùa/Tập</th>
+              <th>Ngày ra tập</th>
+              <th>Trạng thái</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${upcoming.map(item => `
+              <tr>
+                <td>
+                  ${item.poster ? `<img class="upcoming-poster" src="${item.poster}" alt="poster">` : ""}
+                  <b>${escapeHTML(item.name)}</b>
+                </td>
+                <td>Mùa ${item.nextSeason} - Tập ${item.nextEpisode}</td>
+                <td>${item.nextReleaseDate}</td>
+                <td><span class="badge ${item.statusClass}">${item.status}</span></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function render(keepFocus = true) {
+      const list = document.getElementById("movieList");
+      const keyword = (document.getElementById("localSearch")?.value || "").toLowerCase();
+      const sortMode = document.getElementById("sortMode")?.value || "due";
+
+      let data = movies.filter(m => m.name.toLowerCase().includes(keyword) || (m.originalName || "").toLowerCase().includes(keyword));
+
+      data.sort((a, b) => {
+        if (sortMode === "name") return a.name.localeCompare(b.name);
+        if (sortMode === "progress") return (a.uploaded.length / a.totalEpisodes) - (b.uploaded.length / b.totalEpisodes);
+        if (sortMode === "newest") return new Date(b.addedAt) - new Date(a.addedAt);
+        const da = daysBetween(a.nextReleaseDate);
+        const db = daysBetween(b.nextReleaseDate);
+        return (da ?? 9999) - (db ?? 9999);
+      });
+
+      document.getElementById("sumMovies").textContent = movies.length;
+      document.getElementById("sumEpisodes").textContent = movies.reduce((s, m) => s + m.uploaded.length, 0);
+      document.getElementById("sumDue").textContent = movies.filter(m => {
+        const d = daysBetween(m.nextReleaseDate);
+        return d !== null && d <= 0;
+      }).length;
+      document.getElementById("sumProgress").textContent = movies.length
+        ? Math.round(movies.reduce((s, m) => s + (m.uploaded.length / m.totalEpisodes * 100), 0) / movies.length) + "%"
+        : "0%";
+
+      renderUpcomingEpisodes();
+
+      if (!data.length) {
+        list.innerHTML = `<div class="card col-12">Chưa có phim nào trong danh sách.</div>`;
+        return;
+      }
+
+      list.innerHTML = data.map(movie => {
+        const percent = Math.round(movie.uploaded.length / movie.totalEpisodes * 100);
+        const due = getDueStatus(movie);
+        const overview = movie.overview ? movie.overview.slice(0, 180) + (movie.overview.length > 180 ? "..." : "") : "Chưa có mô tả.";
+
+        return `
+          <div class="movie-card">
+            <div class="movie-top">
+              ${movie.poster ? `<img class="poster" src="${movie.poster}" alt="poster">` : `<div class="poster"></div>`}
+              <div class="movie-info">
+                <h2>${escapeHTML(movie.name)}</h2>
+                <p><b>Tên gốc:</b> ${escapeHTML(movie.originalName || "-")}</p>
+                <p>${escapeHTML(overview)}</p>
+                <div class="badge-row">
+                  <span class="badge">Trạng thái: ${escapeHTML(movie.status || "-")}</span>
+                  <span class="badge">${movie.totalSeasons || "?"} mùa</span>
+                  <span class="badge">Đang theo dõi mùa ${movie.trackingSeason || movie.nextSeason || "?"}</span>
+                  <span class="badge">${movie.uploaded.length}/${movie.totalEpisodes} tập mùa này</span>
+                  <span class="badge ${due.cls}">${due.text}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="progress-wrap">
+              <div class="progress-head">
+                <b>Tiến độ upload</b>
+                <span>${percent}%</span>
+              </div>
+              <div class="progress"><div class="progress-bar" style="width:${percent}%"></div></div>
+            </div>
+
+            <div class="episodes">
+              ${Array.from({ length: movie.totalEpisodes }, (_, i) => i + 1).map(ep => `
+                <div class="episode ${movie.uploaded.includes(ep) ? "done" : ""}" onclick="toggleEpisode(${movie.id}, ${ep})">${ep}</div>
+              `).join("")}
+            </div>
+
+            <div class="movie-actions">
+              <div>
+                <label>Mùa đang theo dõi</label>
+                <input type="number" value="${movie.trackingSeason || movie.nextSeason || 1}" min="1" onchange="updateField(${movie.id}, 'nextSeason', this.value)">
+              </div>
+              <div>
+                <label>Tập tiếp theo</label>
+                <input type="number" value="${movie.nextEpisode || 1}" min="1" onchange="updateField(${movie.id}, 'nextEpisode', this.value)">
+              </div>
+              <div>
+                <label>Ngày ra tập</label>
+                <input type="date" value="${movie.nextReleaseDate || ""}" onchange="updateField(${movie.id}, 'nextReleaseDate', this.value)">
+              </div>
+              <div>
+                <label>Chu kỳ ngày</label>
+                <input type="number" value="${movie.releaseInterval || 7}" min="1" onchange="updateField(${movie.id}, 'releaseInterval', this.value)">
+              </div>
+            </div>
+
+            <div class="movie-actions">
+              <button class="btn-green" onclick="markCurrentUploaded(${movie.id})">Đã upload tập mới</button>
+              <button class="btn-secondary" onclick="refreshMovieFromTMDB(${movie.id})">Cập nhật TMDB</button>
+              <button class="btn-secondary" onclick="window.open('https://www.themoviedb.org/tv/${movie.tmdbId || ""}', '_blank')">Mở TMDB</button>
+              <button class="btn-danger" onclick="deleteMovie(${movie.id})">Xóa</button>
+            </div>
+
+            <div style="margin-top: 12px;">
+              <label>Ghi chú</label>
+              <textarea onchange="updateField(${movie.id}, 'note', this.value)" placeholder="Nguồn phim, tình trạng sub/thuyết minh, encode, link drive...">${escapeHTML(movie.note || "")}</textarea>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function requestNotification() {
+      if (!("Notification" in window)) {
+        alert("Trình duyệt này không hỗ trợ notification.");
+        return;
+      }
+
+      const permission = await Notification.requestPermission();
+      if (permission === "granted") {
+        alert("Đã bật thông báo. Trang cần được mở trên trình duyệt để tự nhắc.");
+      } else {
+        alert("Bạn chưa cấp quyền thông báo.");
+      }
+    }
+
+    function checkReminders() {
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+      const today = todayISO();
+
+      movies.forEach(movie => {
+        const d = daysBetween(movie.nextReleaseDate);
+        const key = `${movie.id}_${today}`;
+        if (d !== null && d <= 0 && !notifiedToday[key]) {
+          new Notification(`Đến lịch upload: ${movie.name}`, {
+            body: `Mùa ${movie.nextSeason || "?"} - Tập ${movie.nextEpisode || "?"} đã đến hạn.`,
+          });
+          notifiedToday[key] = true;
+        }
+      });
+
+      localStorage.setItem("notifiedToday", JSON.stringify(notifiedToday));
+    }
+
+    setInterval(checkReminders, 60 * 1000);
+    render();
+    checkReminders();
+  </script>
+</body>
+</html>
